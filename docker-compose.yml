@@ -1,0 +1,33 @@
+services:
+  origin:
+    image: golang:1.27-alpine # verified: go1.27.5
+    working_dir: /app
+    volumes:
+      - ./origin_main.go:/app/main.go:ro
+    command: ["go", "run", "main.go"]
+    ports:
+      - "127.0.0.1:18000:8000"
+
+  nginx:
+    image: nginx:1.31-alpine # verified: nginx/1.31.11
+    depends_on:
+      - origin
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+    ports:
+      - "127.0.0.1:18081:8081"
+      - "127.0.0.1:18082:8082"
+      - "127.0.0.1:18083:8083"
+      - "127.0.0.1:18084:8084"
+      - "127.0.0.1:18085:8085"
+      - "127.0.0.1:18086:8086"
+      - "127.0.0.1:18087:8087"
+
+  varnish:
+    image: varnish:8.0-alpine # verified: varnish-8.0.0
+    depends_on:
+      - origin
+    volumes:
+      - ./default.vcl:/etc/varnish/default.vcl:ro
+    ports:
+      - "127.0.0.1:18091:80"
